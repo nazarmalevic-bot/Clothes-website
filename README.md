@@ -20,6 +20,9 @@ Effects (ported to plain JavaScript from React Bits):
 
 - Hover the rail, or use ← / →, to face a hoodie. Enter or click opens it.
 - In the detail view: ← / → to browse, Esc or Close to put it back.
+- On phones (portrait) the page switches to a tall layout: swipe left/right to browse, tap the hoodie in the middle to open it, swipe in the detail view to page through. The background effects render at lower resolution to save battery.
+
+![Phone layout](assets/mobile-preview.png)
 
 ## Run locally
 

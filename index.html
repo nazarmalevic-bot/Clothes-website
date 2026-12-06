@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demo</title>
+<script>if(innerWidth<innerHeight*0.85)document.documentElement.classList.add("m");</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -81,10 +82,41 @@ body.open #det,body.open #det button{pointer-events:auto}
 #next{left:calc(50% + 254px)}
 #info{position:absolute;left:50%;top:770px;transform:translateX(-50%);text-align:center;opacity:0;transition:opacity .5s .25s}
 #num{font-size:11px;letter-spacing:.16em;color:var(--mute)}
-#name{font-weight:500;font-size:40px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);margin:8px 0 6px}
+#name{white-space:nowrap;font-weight:500;font-size:40px;line-height:1.15;letter-spacing:-.02em;color:var(--ink);margin:8px 0 6px}
 #price{font-size:13px;letter-spacing:.08em;color:var(--mute);margin-bottom:18px}
 #close{position:absolute;right:46px;top:46px;opacity:0;transition:opacity .4s .25s}
 body.open #info,body.open .arr,body.open #close{opacity:1}
+/* ---------- phones (portrait): 600 x 1200 artboard ---------- */
+.m body{touch-action:none}
+.m #art{width:600px;height:1200px}
+.m .ui{font-size:18px;letter-spacing:.1em}
+.m .pill{height:54px;padding:0 32px;border-radius:54px}
+.m #about{left:28px;top:40px}
+.m #contact,.m #close{right:28px;top:40px}
+.m #logo{width:600px;height:100%}
+.m #logoHit{top:60px;width:420px;height:150px}
+.m .tech-text{touch-action:none}
+.m #rays{height:100%}
+.m #rail{left:20px;right:20px;top:330px}
+.m #rack{width:600px;height:100%}
+.m .g{top:309px;width:380px;height:395px;margin-left:-190px}
+.m #cap{top:730px;font-size:18px}
+.m #cap b{margin-bottom:8px}
+.m #hint{display:block}
+.m #avail{top:auto;bottom:120px}
+.m #band{height:64px}
+.m #track{font-size:20px}
+.m #track span{padding-right:30px}
+.m #big2,.m #big{top:230px}
+.m .arr{top:440px;width:64px;height:64px}
+.m .arr svg{width:22px;height:22px}
+.m #prev{left:14px}
+.m #next{left:522px}
+.m #info{top:780px}
+.m #num{font-size:16px}
+.m #name{font-size:50px;margin:10px 0 8px}
+.m #price{font-size:20px;margin-bottom:28px}
+#hint{display:none;position:absolute;left:0;right:0;top:840px;text-align:center;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);pointer-events:none}
 </style>
 </head>
 <body>
@@ -97,6 +129,7 @@ body.open #info,body.open .arr,body.open #close{opacity:1}
   <div id="logo" class="dim"></div>
   <div id="logoHit"></div>
   <div id="cap" class="dimmer"><b></b><span></span></div>
+  <div id="hint" class="dimmer">Swipe or tap to browse</div>
   <button id="avail" class="pill ui dim dimmer">See availability</button>
   <div id="band" class="dimmer"><div id="track"></div></div>
   <div id="det">
@@ -1033,14 +1066,21 @@ var CLIP=[
 var $=function(s){return document.querySelector(s)};
 var art=$('#art'),rack=$('#rack'),cap=$('#cap'),big=$('#big'),big2=$('#big2');
 var EASE='cubic-bezier(.2,.8,.2,1)';
+var MOB=document.documentElement.classList.contains('m'),AW=MOB?600:1500,AH=MOB?1200:1000;
+// on phones the artboard grows taller to match the screen, so the band sits at the very bottom
+function phoneHeight(){return Math.round(Math.max(1080,Math.min(1400,600*innerHeight/innerWidth)));}
+if(MOB){AH=phoneHeight();art.style.height=AH+'px';}
 var raysEl=$('#rays');
-var rays=LightRays(raysEl,{raysOrigin:'top-center',raysColor:'#ffffff',raysSpeed:1,lightSpread:0.5,rayLength:3,glow:0.6,haze:0.25,followMouse:true,mouseInfluence:0.1});
+var rays=LightRays(raysEl,{raysOrigin:'top-center',raysColor:'#ffffff',raysSpeed:1,lightSpread:0.5,rayLength:3,glow:0.6,haze:0.25,followMouse:!MOB,mouseInfluence:0.1,cursorShadow:!MOB,maxDevicePixelRatio:MOB?1:2});
 
 function fit(){
-  var k=Math.min(innerWidth/1500,innerHeight/1000);
+  // switching between phone and desktop layout rebuilds the page
+  if((innerWidth<innerHeight*0.85)!==MOB){location.reload();return;}
+  if(MOB){AH=phoneHeight();art.style.height=AH+'px';}
+  var k=Math.min(innerWidth/AW,innerHeight/AH);
   art.style.transform='scale('+k+')';
-  art.style.left=(innerWidth-1500*k)/2+'px';
-  art.style.top=(innerHeight-1000*k)/2+'px';
+  art.style.left=(innerWidth-AW*k)/2+'px';
+  art.style.top=(innerHeight-AH*k)/2+'px';
 }
 fit();addEventListener('resize',fit);
 
@@ -1057,20 +1097,25 @@ var track=$('#track'),seq=['DEMO','•','LIMITED RUN','•','NO RESTOCKS','•']
 for(var r=0;r<16;r++)for(var s=0;s<seq.length;s++)h+='<span>'+seq[s]+'</span>';
 track.innerHTML=h;
 
-var SLOT=108,OPEN=86,CX=750,hov=-1,open=-1,G=[];
+var SLOT=MOB?62:108,OPEN=MOB?180:86,CX=AW/2,hov=MOB?0:-1,open=-1,G=[],swiped=false;
+// where the big detail garment starts from / returns to (rail garment size & hook height)
+var LIFT_S=MOB?380/473:.61,LIFT_Y=MOB?75:-8;
 for(var k=0;k<N;k++)(function(k){
   var g=document.createElement('div');g.className='g';
   var i=document.createElement('i');g.appendChild(i);rack.appendChild(g);
   paint(i,k);
-  g.addEventListener('pointerenter',function(){if(open<0){hov=k;layout();}});
-  g.addEventListener('click',function(){openG(k);});
+  g.addEventListener('pointerenter',function(e){if(open<0&&!MOB&&e.pointerType==='mouse'){hov=k;layout();}});
+  g.addEventListener('click',function(){
+    if(open<0&&k!==hov&&(MOB||hov<0)){hov=k;layout();return;}
+    openG(k);
+  });
   G.push(g);
 })(k);
-rack.addEventListener('pointerleave',function(){if(open<0){hov=-1;layout();}});
+rack.addEventListener('pointerleave',function(e){if(open<0&&!MOB&&e.pointerType==='mouse'){hov=-1;layout();}});
 
 function layout(){
   for(var k=0;k<N;k++){
-    var x=CX+(k-(N-1)/2)*SLOT;
+    var x=MOB?CX+(k-hov)*SLOT:CX+(k-(N-1)/2)*SLOT;
     if(hov>=0&&k!==hov)x+=Math.sign(k-hov)*OPEN;
     G[k].style.left=x+'px';
     G[k].classList.toggle('face',k===hov);
@@ -1099,7 +1144,7 @@ function openG(k){
   document.body.classList.add('open');
   rays.restart();
   big.animate([
-    {transform:'translate('+(gx-750)+'px,-8px) scale(.61)',opacity:1},
+    {transform:'translate('+(gx-CX)+'px,'+LIFT_Y+'px) scale('+LIFT_S+')',opacity:1},
     {transform:'none',opacity:1}
   ],{duration:750,easing:EASE,fill:'forwards'});
   G[k].style.visibility='hidden';
@@ -1128,16 +1173,29 @@ function closeG(){
   var k=open,gx=parseFloat(G[k].style.left);
   big.animate([
     {transform:'none',opacity:1},
-    {transform:'translate('+(gx-750)+'px,-8px) scale(.61)',opacity:1}
+    {transform:'translate('+(gx-CX)+'px,'+LIFT_Y+'px) scale('+LIFT_S+')',opacity:1}
   ],{duration:650,easing:EASE,fill:'forwards'});
   document.body.classList.remove('open');
   setTimeout(function(){
     G[k].style.visibility='';
     cancel(big);big.style.opacity='0';
-    open=-1;hov=-1;layout();
+    open=-1;hov=MOB?k:-1;layout();
   },650);
 }
 
+// swipe left/right: browse the rail, or step through the detail view
+var sw=null;
+art.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'&&e.target.id!=='logoHit')sw={x:e.clientX,y:e.clientY};},{passive:true});
+art.addEventListener('pointerup',function(e){
+  if(!sw)return;var dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
+  if(Math.abs(dx)<30||Math.abs(dx)<Math.abs(dy)*1.2)return;
+  swiped=true;setTimeout(function(){swiped=false;},350);
+  var d=dx<0?1:-1;
+  if(open>=0)step(d);
+  else{hov=Math.max(0,Math.min(N-1,(hov<0?0:hov)+d));layout();}
+},{passive:true});
+art.addEventListener('pointercancel',function(){sw=null;},{passive:true});
+art.addEventListener('click',function(e){if(swiped){e.stopPropagation();e.preventDefault();}},true);
 $('#prev').addEventListener('click',function(){step(-1);});
 $('#next').addEventListener('click',function(){step(1);});
 $('#close').addEventListener('click',closeG);
@@ -1156,8 +1214,8 @@ addEventListener('keydown',function(e){
 });
 
 layout();
-FluxLines(document.getElementById('flux'),{colors:['#ffffff','#ffffff','#ffffff'],glow:2,rimWidth:0.2,lineWidth:1,flowDirection:'down',mouseInteraction:true,clickSwirl:true});
-TechText($('#logo'),{hit:$('#logoHit'),centerY:85,text:'Demo',fontFamily:'"Space Grotesk", sans-serif',fontWeight:700,fontSize:120,letterSpacing:-0.05,reveal:'letter',dashLength:4,dashGap:2,specks:15,intro:'none',introDuration:2,clickKick:true,guides:false});
+FluxLines(document.getElementById('flux'),{colors:['#ffffff','#ffffff','#ffffff'],glow:2,rimWidth:0.2,lineWidth:1,flowDirection:'down',mouseInteraction:!MOB,clickSwirl:true,dpr:MOB?1:undefined});
+TechText($('#logo'),{hit:$('#logoHit'),centerY:MOB?135:85,text:'Demo',fontFamily:'"Space Grotesk", sans-serif',fontWeight:700,fontSize:MOB?140:120,letterSpacing:-0.05,reveal:'letter',dashLength:4,dashGap:2,specks:15,intro:'none',introDuration:2,clickKick:true,guides:false});
 window.__closet={openG:openG,step:step,closeG:closeG,setHov:function(k){hov=k;layout();}};
 })();
 </script>
